@@ -5,6 +5,8 @@ import 'package:kasirku51/pages/checkout.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../components/regular_form_input.dart';
 import 'package:kasirku51/colors.dart';
+import 'package:provider/provider.dart';
+import '../providers/cart_provider.dart';
 
 class CashierPage extends StatefulWidget {
   const CashierPage({super.key});
@@ -55,6 +57,7 @@ class _CashierPageState extends State<CashierPage> {
 
   @override
   Widget build(BuildContext context) {
+    final cart = context.watch<CartProvider>();
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -82,7 +85,7 @@ class _CashierPageState extends State<CashierPage> {
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.fromLTRB(24, 12, 24, 100),
-              itemCount: 4,
+              itemCount: products.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 mainAxisSpacing: 12,
@@ -91,6 +94,7 @@ class _CashierPageState extends State<CashierPage> {
               ),
               itemBuilder: (context, index) {
                 final product = products[index];
+                final qty = context.watch<CartProvider>().qtyOf(product.id);
                 return Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
@@ -126,18 +130,21 @@ class _CashierPageState extends State<CashierPage> {
                         symbol: 'Rp ',
                         decimalDigits: 0,
                       ).format(product.price)),
-                      OutlinedButton(
-                        onPressed: () {},
-                        style: OutlinedButton.styleFrom(
-                          fixedSize: const Size(double.infinity, 28),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: const Text(
-                          'Tambah',
-                          style: TextStyle(fontSize: 12),
-                        ),
+                      QtyControl(
+                        qty: qty,
+                        onMinus: () => context
+                            .read<CartProvider>()
+                            .removeFromCart(product),
+                        onPlus: () {
+                          context.read<CartProvider>().addToCart(product);
+                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('${product.name} masuk keranjang!'),
+                              duration: const Duration(seconds: 1),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -174,14 +181,18 @@ class _CashierPageState extends State<CashierPage> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '4 item',
+                          '${cart.totalItems} item',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             color: Appcolors.whites,
                           ),
                         ),
                         Text(
-                          NumberFormat.currency(locale: 'id', symbol: 'Rp ').format(200000),
+                          NumberFormat.currency(
+                            locale: 'id',
+                            symbol: 'Rp ',
+                            decimalDigits: 0,
+                          ).format(cart.totalPrice),
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             color: Appcolors.whites,
@@ -198,6 +209,65 @@ class _CashierPageState extends State<CashierPage> {
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+    );
+  }
+}
+class QtyControl extends StatelessWidget {
+  final int qty;
+  final VoidCallback onMinus;
+  final VoidCallback onPlus;
+
+  const QtyControl({
+    super.key,
+    required this.qty,
+    required this.onMinus,
+    required this.onPlus,
+  });
+
+  Widget _button(IconData icon, VoidCallback onTap, {bool filled = false}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          color: filled ? Appcolors.primary : Colors.white,
+          border: Border.all(color: Appcolors.primary),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Icon(
+          icon,
+          size: 16,
+          color: filled ? Colors.white : Appcolors.primary,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        _button(LucideIcons.minus, onMinus),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Container(
+            height: 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade200,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              '$qty',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        _button(LucideIcons.plus, onPlus, filled: true),
+      ],
     );
   }
 }

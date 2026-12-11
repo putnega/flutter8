@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:kasirku51/colors.dart';
+import 'package:provider/provider.dart';
 
 import 'pages/login.dart';
+import 'providers/cart_provider.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => CartProvider(), // Inisialisasi Provider
+      child: const MainApp(),
+    ),
+  );
 }
 
 class MainApp extends StatelessWidget {
