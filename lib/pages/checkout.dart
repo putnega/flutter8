@@ -181,7 +181,7 @@ class _ItemCheckoutSection extends StatelessWidget {
             Expanded(child: Text(p.name)),
             IconButton(
               icon: const Icon(Icons.remove),
-              onPressed: () => cart.removeFromCart(p),
+              onPressed: () => cart.decrementQuantity(p.id),
             ),
             Text('$qty', style: const TextStyle(fontSize: 18)),
             IconButton(

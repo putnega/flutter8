@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:kasirku51/models/product_model.dart';
-import 'package:kasirku51/pages/checkout.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../components/regular_form_input.dart';
 import 'package:kasirku51/colors.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
+import 'cart.dart';
 
 class CashierPage extends StatefulWidget {
   const CashierPage({super.key});
@@ -134,7 +134,7 @@ class _CashierPageState extends State<CashierPage> {
                         qty: qty,
                         onMinus: () => context
                             .read<CartProvider>()
-                            .removeFromCart(product),
+                            ..decrementQuantity(product.id),
                         onPlus: () {
                           context.read<CartProvider>().addToCart(product);
                           ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -162,7 +162,7 @@ class _CashierPageState extends State<CashierPage> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const CheckoutPage()),
+                MaterialPageRoute(builder: (_) => const CartPage()),
               );
             },
             child: Container(

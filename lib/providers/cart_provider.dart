@@ -1,33 +1,55 @@
 import 'package:flutter/material.dart';
+import '../models/cart_item.dart';
 import '../models/product_model.dart';
 
 class CartProvider extends ChangeNotifier {
-  final Map<String, int> _items = {};
-  final Map<String, ProductModel> _products = {}; // id produk -> jumlah
+  final List<CartItem> _items = [];
 
-  int qtyOf(String id) => _items[id] ?? 0;
+  List<CartItem> get items => List.unmodifiable(_items);
 
-  int get totalItems => _items.values.fold(0, (a, b) => a + b);
+  int qtyOf(String id) {
+    final i = _items.indexWhere((e) => e.id == id);
+    return i >= 0 ? _items[i].quantity : 0;
+  }
 
-    double get totalPrice => _items.entries.fold(
-      0.0,
-      (sum, e) => sum + _products[e.key]!.price * e.value,
-    );
+  int get totalItems => _items.fold(0, (a, e) => a + e.quantity);
+
+  double get totalAmount =>
+      _items.fold(0.0, (sum, e) => sum + e.price * e.quantity);
+
+  double get totalPrice => totalAmount;
 
   void addToCart(ProductModel product) {
-    _products[product.id] = product;
-    _items[product.id] = qtyOf(product.id) + 1;
+    final i = _items.indexWhere((e) => e.id == product.id);
+    if (i >= 0) {
+      _items[i].quantity++;
+    } else {
+      _items.add(CartItem(
+        id: product.id,
+        title: product.name,
+        price: product.price.toDouble(),
+      ));
+    }
     notifyListeners();
   }
 
-  void removeFromCart(ProductModel product) {
-    final next = qtyOf(product.id) - 1;
-    if (next <= 0) {
-      _items.remove(product.id);
-      _products.remove(product.id);
-    } else {
-      _items[product.id] = next;
+  void incrementQuantity(String id) {
+    final i = _items.indexWhere((e) => e.id == id);
+    if (i >= 0) {
+      _items[i].quantity++;
+      notifyListeners();
     }
-    notifyListeners();
+  }
+
+  void decrementQuantity(String id) {
+    final i = _items.indexWhere((e) => e.id == id);
+    if (i >= 0) {
+      if (_items[i].quantity > 1) {
+        _items[i].quantity--;
+      } else {
+        _items.removeAt(i); // auto-remove saat 0
+      }
+      notifyListeners();
+    }
   }
 }
