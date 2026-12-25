@@ -3,6 +3,7 @@ import 'package:path/path.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._init();
+  static DatabaseHelper get instance => _instance;
   static Database? _database;
 
   DatabaseHelper._init();
@@ -36,9 +37,6 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE transactions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        image TEXT NOT NULL,
-        price REAL NOT NULL,
         created_at TEXT NOT NULL,
         total_amount REAL NOT NULL,
         pay_amount REAL NOT NULL,
